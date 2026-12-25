@@ -20,6 +20,8 @@ export function CommandBuilder({ initialPreset }: CommandBuilderProps) {
   const [cachingTarget, setCachingTarget] = useState<string>("docker");
   const [authTarget, setAuthTarget] = useState<string>("local");
   const [learnMode, setLearnMode] = useState<boolean>(false);
+  const [adminModule, setAdminModule] = useState<boolean>(false);
+  const [ciGithub, setCiGithub] = useState<boolean>(false);
   const [dryRun, setDryRun] = useState(false);
   const [strict, setStrict] = useState(false);
   const [experimental, setExperimental] = useState(false);
@@ -33,10 +35,17 @@ export function CommandBuilder({ initialPreset }: CommandBuilderProps) {
     return PRESETS_DATA.find((p) => p.name === selectedPreset) || PRESETS_DATA[0];
   }, [selectedPreset]);
 
-  // Evaluate capability matrix combination in real-time
+  // Evaluate capability matrix combination in real-time (including fullstack monorepos)
   const capabilityEvaluation = useMemo(() => {
-    return evaluateCombination(activePreset.framework, dbTarget, authTarget, cachingTarget);
-  }, [activePreset.framework, dbTarget, authTarget, cachingTarget]);
+    return evaluateCombination(
+      activePreset.framework,
+      dbTarget,
+      authTarget,
+      cachingTarget,
+      activePreset.backendFramework,
+      activePreset.frontendFramework
+    );
+  }, [activePreset, dbTarget, authTarget, cachingTarget]);
 
   // Construct the exact CLI command
   const generatedCommand = useMemo(() => {
@@ -66,6 +75,8 @@ export function CommandBuilder({ initialPreset }: CommandBuilderProps) {
     }
 
     if (learnMode) parts.push("--learn");
+    if (adminModule && !learnMode) parts.push("--admin");
+    if (ciGithub) parts.push("--ci github");
     if (yesFlag) parts.push("--yes");
     if (dryRun) parts.push("--dry-run");
     if (showDiff) parts.push("--show-diff");
@@ -84,6 +95,8 @@ export function CommandBuilder({ initialPreset }: CommandBuilderProps) {
     cachingTarget,
     authTarget,
     learnMode,
+    adminModule,
+    ciGithub,
     yesFlag,
     dryRun,
     showDiff,
@@ -136,7 +149,10 @@ export function CommandBuilder({ initialPreset }: CommandBuilderProps) {
 
                 <button
                   type="button"
-                  onClick={() => setLearnMode(true)}
+                  onClick={() => {
+                    setLearnMode(true);
+                    setAdminModule(false);
+                  }}
                   className={`p-2.5 rounded-lg text-left transition-all cursor-pointer ${
                     learnMode
                       ? "bg-amber-950/40 text-amber-200 border border-amber-800/60 shadow-sm"
@@ -282,10 +298,47 @@ export function CommandBuilder({ initialPreset }: CommandBuilderProps) {
             {/* Flags Toggles */}
             <div className="pt-4 border-t border-zinc-800 space-y-3">
               <span className="block text-xs font-mono uppercase text-zinc-500 tracking-wider">
-                Safety & Execution Flags
+                Optional Modules, CI &amp; Safety Flags
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                <label
+                  className={`flex items-center gap-2.5 bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 ${
+                    learnMode ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-zinc-700"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={adminModule && !learnMode}
+                    disabled={learnMode}
+                    onChange={(e) => setAdminModule(e.target.checked)}
+                    className="rounded bg-zinc-900 border-zinc-700 text-emerald-500 focus:ring-0"
+                  />
+                  <div>
+                    <span className="text-zinc-200 font-semibold block">--admin</span>
+                    <span className="text-[11px] text-zinc-500 font-sans">
+                      {learnMode
+                        ? "Unavailable with --learn (requires standard scaffold)"
+                        : "Role-protected Admin endpoints, UI & provisioning"}
+                    </span>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-2.5 bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 cursor-pointer hover:border-zinc-700">
+                  <input
+                    type="checkbox"
+                    checked={ciGithub}
+                    onChange={(e) => setCiGithub(e.target.checked)}
+                    className="rounded bg-zinc-900 border-zinc-700 text-cyan-500 focus:ring-0"
+                  />
+                  <div>
+                    <span className="text-zinc-200 font-semibold block">--ci github</span>
+                    <span className="text-[11px] text-zinc-500 font-sans">
+                      Generate a stack-tailored GitHub Actions workflow
+                    </span>
+                  </div>
+                </label>
+
                 <label className="flex items-center gap-2.5 bg-zinc-950 p-2.5 rounded-lg border border-zinc-800 cursor-pointer hover:border-zinc-700">
                   <input
                     type="checkbox"
@@ -426,11 +479,17 @@ export function CommandBuilder({ initialPreset }: CommandBuilderProps) {
               )}
 
               {/* Command display box */}
-              <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 font-mono text-xs text-zinc-100 break-all relative">
+              <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 font-mono text-xs text-zinc-100 relative">
                 <div className="text-emerald-400 select-none mb-1 font-bold">
                   {learnMode ? "# Hands-On Learning Skeleton" : "# Production Boilerplate"}
                 </div>
-                <div className="text-zinc-200 leading-relaxed">{generatedCommand}</div>
+                <div className="text-zinc-200 leading-relaxed flex flex-wrap gap-x-1.5">
+                  {generatedCommand.split(" ").map((token, idx) => (
+                    <span key={`${token}-${idx}`} className="whitespace-nowrap">
+                      {token}
+                    </span>
+                  ))}
+                </div>
               </div>
 
               <div className="flex items-center justify-between pt-2">

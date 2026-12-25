@@ -233,23 +233,35 @@ export function evaluateCombination(
   framework: string,
   db: string,
   auth: string,
-  caching: string
+  caching: string,
+  backendFramework?: string,
+  frontendFramework?: string
 ): { status: CapabilityStatus; reason?: string } {
-  const fw = CAPABILITY_MATRIX_DATA[framework];
-  if (!fw) return { status: "unsupported", reason: 'Unknown framework "' + framework + '"' };
+  const targetFramework = framework === "monorepo" && backendFramework ? backendFramework : framework;
+  const fw = CAPABILITY_MATRIX_DATA[targetFramework];
+  if (!fw) return { status: "unsupported", reason: 'Unknown framework "' + targetFramework + '"' };
+
+  if (framework === "monorepo" && frontendFramework) {
+    if (!fw.frontends || !fw.frontends.includes(frontendFramework)) {
+      return {
+        status: "unsupported",
+        reason: targetFramework + " monorepo does not support " + frontendFramework + " frontend.",
+      };
+    }
+  }
 
   const dbStatus = fw.dbTargets[db] || "unsupported";
   const authStatus = fw.authTargets[auth] || "unsupported";
   const cachingStatus = fw.cachingTargets[caching] || "unsupported";
 
   if (dbStatus === "unsupported") {
-    return { status: "unsupported", reason: framework + " does not support " + db + " database." };
+    return { status: "unsupported", reason: targetFramework + " does not support " + db + " database." };
   }
   if (authStatus === "unsupported") {
-    return { status: "unsupported", reason: framework + " does not support " + auth + " auth." };
+    return { status: "unsupported", reason: targetFramework + " does not support " + auth + " auth." };
   }
   if (cachingStatus === "unsupported") {
-    return { status: "unsupported", reason: framework + " does not support " + caching + " caching." };
+    return { status: "unsupported", reason: targetFramework + " does not support " + caching + " caching." };
   }
 
   if (dbStatus === "experimental" || authStatus === "experimental" || cachingStatus === "experimental") {

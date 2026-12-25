@@ -25,6 +25,8 @@ export interface PresetDefinition {
   framework: string;
   frontend?: string;
   backend?: string;
+  frontendFramework?: string;
+  backendFramework?: string;
   dbTarget: DbTarget;
   cacheTarget: CacheTarget;
   authTarget: AuthTarget;
