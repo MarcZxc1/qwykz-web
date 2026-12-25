@@ -22,11 +22,11 @@ export function Hero({ onScrollTo }: HeroProps) {
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.15]">
-              Stop wasting an hour wiring databases, auth, and Docker.
+              Stop spending AI tokens regenerating boilerplate.
             </h1>
 
             <p className="text-lg text-zinc-400 max-w-2xl leading-relaxed">
-              Qwykz scaffolds production-ready backends, frontends, and fullstack monorepos in 10 seconds. Every project is planned in-memory, verified against honest capability matrices, and pre-packaged with an <span className="text-emerald-400 font-mono text-sm">AGENTS.md</span> guide so Claude Code, Cursor, Codex, and Copilot never guess your ports or burn your token budget.
+              Qwykz scaffolds production-ready APIs, frontends, and fullstack monorepos with auth, Docker Compose, GitHub Actions CI, and optional role-protected admin endpoints in seconds. Every run is planned in-memory, checked against <span className="text-cyan-400 font-mono text-sm">capability-matrix.json</span>, and ships with an <span className="text-emerald-400 font-mono text-sm">AGENTS.md</span> guide so coding agents start on real features instead of burning tokens on setup.
             </p>
 
             {/* Quick Actions */}
@@ -74,8 +74,8 @@ export function Hero({ onScrollTo }: HeroProps) {
                 <span className="text-zinc-200 font-semibold text-sm">AGENTS.md Pack</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-zinc-500">Dry-Run Mode</span>
-                <span className="text-cyan-400 font-semibold text-sm">Preview Diff</span>
+                <span className="text-zinc-500">Opt-In Extras</span>
+                <span className="text-cyan-400 font-semibold text-sm">Admin &amp; CI Ready</span>
               </div>
             </div>
           </div>

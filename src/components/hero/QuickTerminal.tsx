@@ -8,7 +8,7 @@ export function QuickTerminal() {
   const commands = {
     bun: "bunx qwykz@latest",
     npm: "npx qwykz@latest",
-    preset: "bunx qwykz@latest --preset react-rust --name my-app",
+    preset: "bunx qwykz@latest --preset react-rust --name my-app --ci github --admin",
   };
 
   const outputs = {
@@ -19,24 +19,25 @@ export function QuickTerminal() {
 ? Select caching store › Docker Redis
 ? Select auth mechanism › Local JWT (Argon2)
 ✔ Capability check passed against capability-matrix.json
-✔ Scaffold plan created [28 files planned]
+✔ Scaffold plan created [pinned versions + checksums]
 ✔ Staging workspace verified in memory
 ✔ AGENTS.md generated for AI coding tools
-✨ Done in 1.4s. Run: cd billing-service && docker compose up -d`,
+✨ Done. Run: cd billing-service && docker compose up -d`,
     npm: `⚡ qwykz v${QWYKZ_VERSION} — Quick & Ready Boilerplate Builder
 ? What is your project name? › api-server
 ? Select target framework › Go (Fiber)
 ? Select database › Docker PostgreSQL
 ? Select caching store › Docker Redis
-✔ Plan verified [22 files planned]
+✔ Plan verified against capability-matrix.json
 ✔ Isolated staging committed cleanly
 ✨ Created ./api-server with Docker Compose & tests.`,
     preset: `⚡ qwykz v${QWYKZ_VERSION} — Preset: fullstack-react-rust
 ✔ Frontend: React 19 + Vite (port 5173)
-✔ Backend: Rust Axum (port 8080)
+✔ Backend: Rust Axum (port 8080) + Admin RBAC endpoints
+✔ CI: .github/workflows/ci.yml generated
 ✔ Universal API alignment: VITE_API_URL -> http://localhost:8080
 ✔ Database: Docker Compose PostgreSQL + Redis
-✔ AGENTS.md context pack placed in root
+✔ AGENTS.md + .qwykz-manifest.json placed in root
 ✨ Monorepo scaffolded. Zero failed writes, zero guesswork.`,
   };
 

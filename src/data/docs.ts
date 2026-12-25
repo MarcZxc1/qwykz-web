@@ -205,6 +205,31 @@ Every project scaffolded by Qwykz includes two companion context documents:
     },
   },
   {
+    id: "admin-and-ci",
+    title: "Opt-In Admin Module (--admin) & GitHub CI (--ci)",
+    category: "guide",
+    summary: "Add role-protected admin endpoints, provisioning scripts, and stack-tailored GitHub Actions workflows in one command.",
+    content: `You can opt into production user-management scaffolding and CI pipelines without rewriting RBAC boilerplate on every project.
+
+### Opt-In Admin Module (\`--admin\`)
+Pass \`--admin\` on any standard scaffold (backend API, Next.js, React/Vue SPA, or fullstack monorepo) to add role-protected management routes and UI:
+- \`GET /api/admin/stats\` — Total users and role counts
+- \`GET /api/admin/users\` — User list (password fields excluded)
+- \`POST /api/admin/users\` — Create a user or enroll a Clerk/Supabase provider profile
+- \`PATCH /api/admin/users/:id/role\` — Promote or demote a user (transaction-safe, protects the last admin)
+- \`DELETE /api/admin/users/:id\` — Delete a user (blocks self-deletion)
+
+Every request re-checks the persisted \`ADMIN\` role in the database. Credentials passed via \`--admin-email\` / \`--admin-password\` (or \`QWYKZ_ADMIN_*\` env vars) are never written to \`.qwykz-manifest.json\` or \`AGENTS.md\`.
+
+### Stack-Tailored CI (\`--ci github\`)
+Pass \`--ci github\` to generate \`.github/workflows/ci.yml\` configured for your exact runtime (Bun/TypeScript, Rust Cargo, Go, Python FastAPI, or Laravel PHP).`,
+    codeSnippet: {
+      language: "bash",
+      caption: "Scaffold with role-protected Admin module and GitHub Actions CI",
+      code: "# Fullstack monorepo with GitHub CI and Admin module\nbunx qwykz@latest --preset react-rust --name pulse-app --ci github --admin --yes\n\n# Next.js app with Admin provisioning script\nbunx qwykz@latest --preset nextjs --name saas-app --ci github --admin --yes",
+    },
+  },
+  {
     id: "cli-reference",
     title: "CLI Flags Reference",
     category: "reference",
@@ -214,15 +239,22 @@ Every project scaffolded by Qwykz includes two companion context documents:
 ### Core Generation Flags
 - \`--preset <name-or-alias>\`: Use a curated stack preset (e.g. \`rust\`, \`go\`, \`react-hono\`).
 - \`--name <project-name>\`: Set project name and target directory.
+- \`--ci <target>\`: Generate a stack-tailored CI workflow (\`github\` writes \`.github/workflows/ci.yml\`, \`none\` skips).
+- \`--admin\`: Add opt-in Admin module with role-protected endpoints, UI, and provisioning scripts.
+- \`--admin-email <email>\`, \`--admin-password <pass>\`: Initial admin credentials for provisioning (\`QWYKZ_ADMIN_*\` env fallbacks).
 - \`--learn\`: Enable guided hands-on learning mode with \`GUIDE.md\` milestones.
 - \`--yes\` / \`-y\`: Run non-interactively with sensible defaults or provided flags.
 - \`--list-presets\`: Print the full preset catalog in an ASCII table and exit.
 
-### Stack Configuration Flags
+### Stack & Managed Provider Flags
 - \`--framework <framework>\`: Target framework (\`express\`, \`hono\`, \`elysia\`, \`rust\`, \`go\`, \`python\`, \`nextjs\`, \`laravel\`, \`react\`, \`vue\`, \`monorepo\`).
 - \`--db <target>\`: Database target (\`docker\`, \`local\`, \`supabase\`, \`neon\`).
 - \`--caching <target>\`: Caching store (\`docker\`, \`upstash\`, \`none\`).
 - \`--auth <target>\`: Auth provider (\`local\`, \`supabase\`, \`clerk\`).
+- \`--supabase-db-url\`, \`--supabase-direct-url\`, \`--supabase-url\`, \`--supabase-anon-key\`: Populate Supabase DB/Auth values in \`.env\`.
+- \`--neon-db-url\`, \`--neon-direct-url\`: Populate Neon pooled/direct PostgreSQL URLs in \`.env\`.
+- \`--upstash-url\`, \`--upstash-token\`, \`--upstash-redis-url\`: Populate Upstash Redis credentials in \`.env\`.
+- \`--clerk-publishable-key\`, \`--clerk-secret-key\`: Populate Clerk Auth keys in \`.env\`.
 - \`--deploy <target>\`: Deployment overlay (\`docker\`, \`vercel\`, \`fly\`, \`render\`).
 
 ### Safety & Inspection Flags
